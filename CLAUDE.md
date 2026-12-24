@@ -7,7 +7,7 @@ A web app built around a personal pantry: users track what food they have, get r
 - Supabase: Postgres database, auth, row-level security
 - Netlify: hosting and server functions
 - OpenRouter: all LLM calls
-- Frontend framework: not chosen yet. Do not pick one without asking; the choice and its reason get recorded here.
+- Frontend: Vite + React + TypeScript single-page app, with the REST API as Netlify Functions. Chosen 2026-12-24. Why: keeping the client and the API apart makes "only the server calls the LLM" easy to keep and check; Vitest tests the pantry logic with the same toolchain; it has the most Supabase examples.
 
 ## Hard rules
 1. **Only the server calls the LLM**, and only through the single model client (one place). Every call is logged with model, tokens, cost, latency and outcome. No direct model calls anywhere else, including tests and scripts.
