@@ -82,7 +82,7 @@ Decided with the user before building Turn 1. Tests for these rules come from th
   - `-ches`, `-shes`, `-sses`, `-xes` → drop `-es`: "Peaches" → "Peach", "Radishes" → "Radish"
   - otherwise a final `-s` is dropped: "Eggs" → "Egg", "Olives" → "Olive", "Cheeses" → "Cheese"
   - a final `-ss`, `-us` or `-is` is kept: "Hummus", "Couscous", "Asparagus", "Bass" stay as they are
-  - fixed exceptions: "Leaves" → "Leaf", "Loaves" → "Loaf", "Halves" → "Half", "Cookies" → "Cookie", "Brownies" → "Brownie", "Veggies" → "Veggie", "Smoothies" → "Smoothie", "Chilies" → "Chili", "Quiches" → "Quiche", "Brioches" → "Brioche"; "Molasses" stays "Molasses"
+  - fixed exceptions: "Leaves" → "Leaf", "Loaves" → "Loaf", "Halves" → "Half", "Cookies" → "Cookie", "Pies" → "Pie", "Brownies" → "Brownie", "Veggies" → "Veggie", "Smoothies" → "Smoothie", "Chilies" → "Chili", "Quiches" → "Quiche", "Brioches" → "Brioche"; "Molasses" stays "Molasses"
   - words of 3 letters or fewer never change ("Gas", "Pea" is already singular)
 
 ### Adding an item that is already in the pantry
