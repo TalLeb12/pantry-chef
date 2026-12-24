@@ -1,5 +1,5 @@
 -- Pantry Chef: Turn 1 database.
--- Run once in Supabase → SQL Editor → New query → paste this whole file → Run.
+-- Applied with `npx supabase db push --remote` (preview first with --dry-run, and only after the user's OK).
 --
 -- Every table that holds user data has row-level security, and its policies let a
 -- user see and change only their own rows (CLAUDE.md hard rule 5, framing check 2).

@@ -4,7 +4,8 @@
 A web app built around a personal pantry: users track what food they have, get recipes that use only those items, get a shopping list of missing items with an estimated ₪ price range, and log what they cooked. Full framing and the 10 testable checks: `docs/framing.md`. Read it before any non-trivial task.
 
 ## Stack
-- Supabase: Postgres database, auth, row-level security
+- Supabase: Postgres database, auth, row-level security. Hosted project only (no Docker). Schema changes are migrations in `supabase/migrations/` (`npx supabase migration new <name>`); auth settings live in `supabase/config.jsonc`. Nothing reaches the hosted project until the user has seen a `--dry-run` preview and said OK; then `npx supabase db push --yes --remote` / `npx supabase config push --yes`.
+- Keys: `SUPABASE_PUBLISHABLE_KEY` (public, browser and server) and `SUPABASE_SECRET_KEY` (server only, used only for the username lookup at sign-in).
 - Netlify: hosting and server functions
 - OpenRouter: all LLM calls
 - Frontend: Vite + React + TypeScript single-page app, with the REST API as Netlify Functions. Chosen 2026-12-24. Why: keeping the client and the API apart makes "only the server calls the LLM" easy to keep and check; Vitest tests the pantry logic with the same toolchain; it has the most Supabase examples.
