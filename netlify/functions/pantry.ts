@@ -1,6 +1,6 @@
 import type { Config, Context } from "@netlify/functions";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { displayName, mergeIntoExisting, nameKey, UnitMismatchError } from "../../shared/pantry";
+import { displayName, isExpired, mergeIntoExisting, nameKey, todayInIsrael, UnitMismatchError } from "../../shared/pantry";
 import { requireUser } from "../../server/auth";
 import { handle, HttpError, json, methodNotAllowed, readJson } from "../../server/http";
 import { toPantryItem, type PantryRow } from "../../server/rows";
@@ -35,6 +35,7 @@ async function list(db: SupabaseClient) {
 /** Adds an item, or adds the amount to the matching item (docs/framing.md → "Adding an item..."). */
 async function add(db: SupabaseClient, userId: string, body: unknown) {
   const input = pantryAddSchema.parse(body);
+  refuseExpired(input.expiresOn);
   const key = nameKey(input.name);
 
   // Two tries: if another request inserts the same item between our read and insert, merge into it.
@@ -92,6 +93,7 @@ async function add(db: SupabaseClient, userId: string, body: unknown) {
 
 async function edit(db: SupabaseClient, id: string, body: unknown) {
   const input = pantryEditSchema.parse(body);
+  if (input.expiresOn !== undefined) refuseExpired(input.expiresOn);
   const changes: Record<string, unknown> = {};
   if (input.name !== undefined) {
     changes.name = displayName(input.name);
@@ -120,4 +122,11 @@ async function remove(db: SupabaseClient, id: string) {
   if (error) throw error;
   if (data.length === 0) throw new HttpError(404, "Item not found");
   return json(204, null);
+}
+
+/** docs/framing.md → "Expired items": no adding, or changing an expiry date, to a date that has passed. */
+function refuseExpired(expiresOn: string | null) {
+  if (isExpired(expiresOn, todayInIsrael())) {
+    throw new HttpError(400, "That expiry date has already passed. Expired items can't be added to the pantry.");
+  }
 }

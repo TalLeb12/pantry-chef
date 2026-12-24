@@ -7,3 +7,4 @@ export * from "./shoppingList";
 export * from "./scale";
 export * from "./cook";
 export * from "./price";
+export * from "./expiry";

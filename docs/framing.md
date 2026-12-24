@@ -70,7 +70,7 @@ Decided with the user before building Turn 1. Tests for these rules come from th
 - A username is 3–20 characters: letters, digits and `_`. Usernames are unique ignoring case ("Tal" and "tal" are the same username).
 - A user signs in with **either their email or their username**, plus their password. A wrong username, wrong email and wrong password all give the same message, so nobody can find out which accounts exist.
 - New users confirm their email before their first sign-in.
-- Signing up with an email that already has an account is refused with "An account with this email already exists", and nothing is sent (revised 2026-12-25 at the user's request: a clear answer is worth more here than hiding which emails are registered).
+- Signing up with an email that already has an account is refused with "An account with this email already exists", and nothing is sent (revised 2026-12-24 at the user's request: a clear answer is worth more here than hiding which emails are registered).
 - **Forgot password:** the user enters their email and gets a link by email that opens a "set new password" page. The page says "if an account exists, we sent a link", whether or not the email is registered.
 - Sign-up and sign-in are the only API routes that work without signing in. Every other route returns 401 without it (check 1).
 
@@ -92,7 +92,7 @@ Decided with the user before building Turn 1. Tests for these rules come from th
 - If the units can't be converted (pieces vs weight), the add is refused with a clear message and nothing changes.
 - The merged item keeps the **earlier** expiry date. If only one of the two has an expiry date, that one is kept.
 
-### Expired items (revision 2026-12-25)
+### Expired items (revision 2026-12-24)
 - An item can't be added, and an item's expiry date can't be changed, to a date that has already passed. The request is refused with a clear message and nothing changes.
 - "Already passed" means before today in Israel time (Asia/Jerusalem). An item that expires **today** can still be added. Example, with today = 2026-12-24: expiry 2026-12-23 is refused, 2026-12-24 and 2026-12-25 are accepted.
 - An item with no expiry date can always be added.

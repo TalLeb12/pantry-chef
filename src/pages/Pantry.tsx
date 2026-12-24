@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { todayInIsrael } from "../../shared/pantry/expiry";
 import { UNITS, type Unit } from "../../shared/pantry/units";
 import { api } from "../api";
 import { supabase } from "../supabase";
@@ -208,7 +209,7 @@ function AddItem({ onAdded, onError }: { onAdded: (msg: string) => Promise<void>
       </label>
       <label>
         Expires (optional)
-        <input type="date" value={expiresOn} onChange={(e) => setExpiresOn(e.target.value)} />
+        <input type="date" min={todayInIsrael()} value={expiresOn} onChange={(e) => setExpiresOn(e.target.value)} />
       </label>
       <button type="submit" disabled={busy}>
         {busy ? "Adding…" : "Add"}
@@ -238,9 +239,11 @@ function EditItem({
     e.preventDefault();
     setBusy(true);
     try {
+      // Send the date only if it changed, so an item that has already expired can still have its amount edited.
+      const dateChanged = (expiresOn || null) !== item.expiresOn;
       const res = await api<{ item: Item }>(`/api/pantry/${item.id}`, {
         method: "PATCH",
-        body: { name, quantity: Number(quantity), unit, expiresOn: expiresOn || null },
+        body: { name, quantity: Number(quantity), unit, ...(dateChanged ? { expiresOn: expiresOn || null } : {}) },
       });
       await onSaved(`Saved ${res.item.name}.`);
     } catch (err) {
@@ -267,7 +270,13 @@ function EditItem({
         </label>
         <label>
           Expires
-          <input type="date" value={expiresOn} onChange={(e) => setExpiresOn(e.target.value)} />
+          {/* No lower limit while the original (possibly expired) date is unchanged, so the form can still be saved. */}
+          <input
+            type="date"
+            min={expiresOn === (item.expiresOn ?? "") ? undefined : todayInIsrael()}
+            value={expiresOn}
+            onChange={(e) => setExpiresOn(e.target.value)}
+          />
         </label>
         <span className="actions">
           <button type="submit" disabled={busy}>
