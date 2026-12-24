@@ -24,7 +24,15 @@ A web app built around a personal pantry: users track what food they have, get r
 - Keep changes small and atomic. Commit messages say *why*.
 - If an instruction is ambiguous, ask instead of guessing.
 - Do not add dependencies without asking.
+- **Tests first, in their own commit.** Update `docs/framing.md` if the rule is new, commit the tests, then commit the code that makes them pass, so the history shows the tests came first.
 - Out of scope (do not build): live store prices, nutrition advice, allergy guarantees, sharing between users.
 
 ## Lessons learned
 When I correct you, write the rule implied by the correction here, one line each, with the date.
+
+- 2026-12-24: Every new table's migration needs explicit `grant`s to `authenticated` as well as RLS policies (new Supabase projects grant nothing), and a feature isn't done until a real signed-in request has worked against the hosted project. A green typecheck is not enough.
+- 2026-12-24: Don't decide for the user to hide information they'd expect to see (e.g. "check your email" for an email that already has an account). When privacy and a clear message conflict, ask; this user prefers the clear message.
+- 2026-12-24: Validate input against real-world sense on the server, in plain code (e.g. no adding items that have already expired), not only in the form.
+- 2026-12-24: A change that writes several rows (e.g. cooking) must be all-or-nothing: one database transaction, never a loop of separate writes that can stop halfway.
+- 2026-12-24: Commit the tests before the code they test, in separate commits.
+- 2026-12-24: Check `.env` values by their shape (URL host, key prefix, no stray spaces) when something fails, without printing them. A pasted dashboard link or a leading space broke sign-in twice today.
