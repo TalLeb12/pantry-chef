@@ -57,6 +57,53 @@ A web app built around a personal pantry. Users sign in and keep track of what t
 
 ## Spiral plan (first draft)
 
-- **Turn 1:** pantry logic + tests (checks 4–7), database, sign-in, API (checks 1–2). One model for all LLM calls.
+- **Turn 1:** pantry logic + tests (checks 4–7), database, sign-in, API (checks 1–2). No LLM calls yet (revised 2026-12-24: the frontend, database and API come first; the model client moves to Turn 2).
 - **Turn 2:** split LLM work into separate agents (recipe, price) with JSON checked at each handoff (checks 3, 8, 9, 10).
 - **Turn 3:** compare several models through OpenRouter on cost and output quality; revise prompts and this framing from what the runs show.
+
+## Turn 1 decisions (revision 2026-12-24)
+
+Decided with the user before building Turn 1. Tests for these rules come from the examples below.
+
+### Accounts and sign-in
+- A user signs up with a **username, email and password** (password at least 8 characters).
+- A username is 3–20 characters: letters, digits and `_`. Usernames are unique ignoring case ("Tal" and "tal" are the same username).
+- A user signs in with **either their email or their username**, plus their password. A wrong username, wrong email and wrong password all give the same message, so nobody can find out which accounts exist.
+- New users confirm their email before their first sign-in.
+- **Forgot password:** the user enters their email and gets a link by email that opens a "set new password" page. The page always says "if an account exists, we sent a link", whether or not the email is registered.
+- Sign-up and sign-in are the only API routes that work without signing in. Every other route returns 401 without it (check 1).
+
+### Item names
+- Names are matched ignoring case, extra spaces and plurals: "TOMATO", "tomato", " Tomato ", "Tomatoes" and "tomatoes" are all the same item.
+- An item is shown with its first letter capitalized and in singular form: "Tomato", "Olive oil", "Cherry tomato".
+- Plural rules (only the last word changes):
+  - `-ies` → `-y`: "Berries" → "Berry", "Cherries" → "Cherry"
+  - `-oes` → `-o`: "Tomatoes" → "Tomato", "Potatoes" → "Potato"
+  - `-ches`, `-shes`, `-sses`, `-xes` → drop `-es`: "Peaches" → "Peach", "Radishes" → "Radish"
+  - otherwise a final `-s` is dropped: "Eggs" → "Egg", "Olives" → "Olive", "Cheeses" → "Cheese"
+  - a final `-ss`, `-us` or `-is` is kept: "Hummus", "Couscous", "Asparagus", "Bass" stay as they are
+  - fixed exceptions: "Leaves" → "Leaf", "Loaves" → "Loaf", "Halves" → "Half", "Cookies" → "Cookie", "Brownies" → "Brownie", "Veggies" → "Veggie", "Smoothies" → "Smoothie", "Chilies" → "Chili", "Quiches" → "Quiche", "Brioches" → "Brioche"; "Molasses" stays "Molasses"
+  - words of 3 letters or fewer never change ("Gas", "Pea" is already singular)
+
+### Adding an item that is already in the pantry
+- Adding an item whose name matches one already in the pantry **adds the amount to the existing item** instead of making a second one: 6 Eggs + "eggs" 6 pcs = 12 Eggs.
+- The amount added is converted to the existing item's unit first: Rice 500 g + "rice" 1 kg = Rice 1500 g.
+- If the units can't be converted (pieces vs weight), the add is refused with a clear message and nothing changes.
+- The merged item keeps the **earlier** expiry date. If only one of the two has an expiry date, that one is kept.
+
+### Units
+- Counted items (eggs, vegetables, fruit): **pcs**.
+- Weighed items (rice, pasta, sauces): **g, kg, lb, oz**, all convertible: 1 kg = 1000 g, 1 lb = 453.59237 g, 1 oz = 28.349523125 g.
+- Liquids may also use **ml, l**: 1 l = 1000 ml.
+- Pieces, weight and volume can't be converted into each other.
+- An item is shown in the unit it was entered in. Amounts are converted only when two amounts are compared, added or subtracted.
+
+### Shopping list, scaling and cooking
+- The basics (salt, oil, water) are assumed to be at home and never appear on a shopping list.
+- A shopping-list amount is shown in the recipe's unit.
+- If a recipe and the pantry use units that can't be converted (recipe needs 2 pcs onion, pantry has 300 g onion), the full recipe amount goes on the list, marked as a unit mismatch.
+- Cooking subtracts each ingredient from the matching pantry item in the pantry item's unit. An item that reaches 0 stays in the pantry with 0. Ingredients that are not in the pantry, or whose units don't match, are skipped and reported.
+- Servings must be a whole number of at least 1.
+
+### Language
+- The app is in English only for now.
