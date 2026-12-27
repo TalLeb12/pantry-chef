@@ -144,3 +144,12 @@ Two rules for checking the model agents' replies, accepted by the user from the 
   - Example: the reply suggests only "Pancakes". Nothing is left, so the reply is malformed.
 - **Price agent (check 8):** the reply has exactly one price range per requested item, matched by name with the same name rules. A reply with a missing item, an extra item or the same item twice counts as malformed (check 9).
   - Example: requested Lasagna sheet, Onion. A reply with only Onion is malformed. A reply with Lasagna sheet, Onion and Cheese is malformed. A reply with "lasagna sheets" and "Onions" matches.
+
+## Cooking is all-or-nothing (revision 2026-12-27)
+
+CLAUDE.md requires writes to several rows to happen together. Marking a recipe as cooked changes several pantry items and adds a log entry, so:
+
+- Subtracting the ingredients and writing the log entry happen in **one database transaction**: either all of it is saved, or none of it is.
+- If any pantry item can't be updated, **nothing changes**: every pantry item keeps its amount, no log entry is added, and the user sees "Your pantry changed while cooking. Nothing was saved; please try again." That covers an item that was removed, one whose amount changed after the pantry was read (for example, cooking in two tabs at once), and one that isn't the user's own.
+- What to subtract is still worked out in plain code (`applyCooking`, check 6). The database only writes the results.
+- Example: the pantry has Egg 5 pcs and Tomato 3 pcs. A cook should make them Egg 4 and Tomato 2, but Tomato changed in the meantime. Afterwards Egg is still 5, Tomato is unchanged, and the log has no entry for that cook.
