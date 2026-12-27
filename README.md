@@ -4,7 +4,9 @@ Pantry-based recipe app with LLM recipe suggestions and estimated ingredient pri
 
 Live: https://pantry-chef-tal.netlify.app
 
-Users keep track of the food they have at home, and (from Turn 2) get recipes that use only those items, a shopping list of what's missing with an estimated ₪ price range, and a log of what they cooked. What the app must do, and the 10 checks that define "done", are in [docs/framing.md](docs/framing.md). The rules for working on the code are in [CLAUDE.md](CLAUDE.md).
+Users keep track of the food they have at home, and (from Turn 2) get recipes that use only those items, a shopping list of what's missing with an estimated ₪ price range, and a log of what they cooked. What the app must do, and the 11 checks that define "done", are in [docs/framing.md](docs/framing.md). The rules for working on the code are in [CLAUDE.md](CLAUDE.md).
+
+**Design:** [docs/design/README.md](docs/design/README.md) holds the Turn 2 user flows, screens, style guide and the JSON contracts between the model agents and our code. Read it before any UI work. [docs/design/turn1-as-built.md](docs/design/turn1-as-built.md) describes the Turn 1 screens as built.
 
 ## Stack
 
@@ -72,14 +74,18 @@ npm run test:integration  # API and database, against the hosted Supabase projec
 npm run typecheck         # TypeScript errors only
 ```
 
-- **Unit tests** (`shared/pantry/*.test.ts`) cover checks 4–8 from `docs/framing.md`.
+- **Unit tests** (`shared/pantry/*.test.ts`, `server/*.test.ts`) cover checks 4–8 and 11 (recipe step heat, oven temperature and minutes) from `docs/framing.md`.
 - **Integration tests** (`tests/integration/`) call the API functions directly and sign in as the two test users:
   - check 1: every route except sign-up and sign-in returns 401 without a valid sign-in
   - check 2: user B can't read or change user A's pantry, recipes or log, through the API or directly against the database
-  - sign-in, sign-up and expired-item rules
+  - sign-in, sign-up, expired-item and recipe-step rules (old plain-text recipes still load)
   
   They skip themselves when the Supabase settings or test users are missing from `.env`. They create and delete their own pantry items and recipes; cooking-log entries stay, because the log can't be edited.
 - Expected values in tests come from `docs/framing.md`, never from running the code.
+
+## Branches
+
+Each turn is built on its own branch (`turn-2` for Turn 2). Tests are committed before the code they test, so a branch may briefly have failing tests. `main` always passes: a branch is merged only when every test passes. Every push to `main` deploys the live site.
 
 ## Deploy
 
@@ -93,7 +99,8 @@ The site is on Netlify and **deploys automatically on every push to `main`**. Bu
 ## Project layout
 
 ```
-docs/framing.md        problem, user model, the 10 checks, decisions
+docs/framing.md        problem, user model, the 11 checks, decisions
+docs/design/           Turn 2 design (README.md), Turn 1 as built, screens/*.png
 CLAUDE.md              rules for working on this code
 shared/pantry/         pantry logic + unit tests (no network, no LLM)
 server/                API helpers: sign-in check, Supabase clients, input schemas
