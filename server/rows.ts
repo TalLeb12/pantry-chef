@@ -1,5 +1,5 @@
 // Database rows (snake_case) → API responses (camelCase).
-import type { Unit } from "../shared/pantry";
+import { stepFromStored, type Unit } from "../shared/pantry";
 
 export interface PantryRow {
   id: string;
@@ -24,7 +24,8 @@ export interface RecipeRow {
   title: string;
   servings: number;
   ingredients: { name: string; quantity: number; unit: Unit }[];
-  steps: string[];
+  /** Plain strings in recipes saved before step fields existed; objects since. */
+  steps: unknown[];
   created_at: string;
 }
 
@@ -33,7 +34,7 @@ export const toRecipe = (r: RecipeRow) => ({
   title: r.title,
   servings: r.servings,
   ingredients: r.ingredients,
-  steps: r.steps,
+  steps: r.steps.map(stepFromStored),
   createdAt: r.created_at,
 });
 

@@ -2,7 +2,7 @@ import type { Config } from "@netlify/functions";
 import { applyCooking, scaleRecipe, type Recipe } from "../../shared/pantry";
 import { requireUser } from "../../server/auth";
 import { handle, HttpError, json, methodNotAllowed, readJson } from "../../server/http";
-import { toLogEntry, toPantryItem, type LogRow, type PantryRow, type RecipeRow } from "../../server/rows";
+import { toLogEntry, toPantryItem, toRecipe, type LogRow, type PantryRow, type RecipeRow } from "../../server/rows";
 import { cookSchema } from "../../server/schemas";
 
 export const config: Config = { path: "/api/cook" };
@@ -22,7 +22,7 @@ export default handle(async (req: Request) => {
       .maybeSingle<RecipeRow>();
     if (error) throw error;
     if (!data) throw new HttpError(404, "Recipe not found");
-    recipe = data;
+    recipe = toRecipe(data); // converts old plain-text steps
   } else {
     recipe = input.recipe;
   }
