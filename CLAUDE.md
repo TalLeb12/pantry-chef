@@ -1,7 +1,7 @@
 # Pantry Chef – context for the agent
 
 ## What this project is
-A web app built around a personal pantry: users track what food they have, get recipes that use only those items, get a shopping list of missing items with an estimated ₪ price range, and log what they cooked. Full framing and the 10 testable checks: `docs/framing.md`. Read it before any non-trivial task.
+A web app built around a personal pantry: users track what food they have, get recipes that use only those items, get a shopping list of missing items with an estimated ₪ price range, and log what they cooked. Full framing and the 11 testable checks: `docs/framing.md`. Read it before any non-trivial task.
 
 ## Stack
 - Supabase: Postgres database, auth, row-level security. Hosted project only (no Docker). Schema changes are migrations in `supabase/migrations/` (`npx supabase migration new <name>`); auth settings live in `supabase/config.jsonc`. Nothing reaches the hosted project until the user has seen a `--dry-run` preview and said OK; then `npx supabase db push --yes --remote` / `npx supabase config push --yes`.
