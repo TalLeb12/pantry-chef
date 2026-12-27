@@ -46,6 +46,7 @@ A web app built around a personal pantry. Users sign in and keep track of what t
 8. Every price range is in ₪, has min > 0 and min ≤ max, and is shown to the user labeled as an estimate.
 9. A malformed LLM response is retried once, then shown as a clear error, and nothing is saved.
 10. Every LLM call is logged with model, tokens and cost.
+11. Every step's heat, oven temperature and minutes follow the rules in "Recipe steps"; a model reply that breaks them counts as malformed (check 9); scaling leaves them unchanged. (Added 2026-12-27.)
 
 ## Out of scope
 
@@ -114,3 +115,22 @@ Decided with the user before building Turn 1. Tests for these rules come from th
 
 ### Language
 - The app is in English only for now.
+
+## Recipe steps (revision 2026-12-27)
+
+Recipes need temperatures and times, so a step is no longer plain text. Check 11 tests these rules.
+
+- Each step is `{ text, heat, ovenTempC, minutes }`.
+- `heat` is `"low"`, `"medium"`, `"high"` or `null` (stovetop heat).
+- `ovenTempC` is a whole number of °C from 50 to 300, or `null`. Celsius only.
+- A step can't have both `heat` and `ovenTempC`.
+- `minutes` is a whole number from 0 to 600, or `null`.
+- The recipe's total time shown is the sum of the step minutes. A step with no minutes counts as 0. If no step has minutes, no total time is shown.
+- Scaling servings never changes temperatures or times, only amounts.
+- Recipes saved before this revision, whose steps are plain text, still load: each old step becomes `{ text, heat: null, ovenTempC: null, minutes: null }`.
+
+Examples:
+- Valid: `{ text: "Simmer", heat: "medium", ovenTempC: null, minutes: 10 }`, `{ text: "Bake", heat: null, ovenTempC: 180, minutes: 25 }`, `{ text: "Serve", heat: null, ovenTempC: null, minutes: null }`. The edges 50 °C, 300 °C, 0 minutes and 600 minutes are valid.
+- Invalid: `heat: "hot"`; `ovenTempC` of 49, 301 or 180.5; `minutes` of -1, 601 or 2.5; a step with `heat: "high"` and `ovenTempC: 200`.
+- Total time: steps with 5, 10 and `null` minutes → 15 minutes. Steps that all have `null` minutes → no total.
+- Scaling a recipe from 2 to 6 servings multiplies every amount by 3 and leaves every step's `text`, `heat`, `ovenTempC` and `minutes` exactly as they were.

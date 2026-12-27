@@ -16,6 +16,7 @@ export function scaleRecipe(recipe: Recipe, servings: number): Recipe {
     ...recipe,
     servings,
     ingredients: recipe.ingredients.map((i) => ({ ...i, quantity: roundQuantity(i.quantity * factor) })),
-    steps: [...recipe.steps],
+    // Check 11: temperatures and times never change with servings; only amounts do.
+    steps: recipe.steps.map((s) => ({ ...s })),
   };
 }

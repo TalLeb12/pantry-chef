@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { UNITS } from "../shared/pantry";
+import { HEATS, UNITS } from "../shared/pantry";
 
 export const unitSchema = z.enum(UNITS);
 export const idSchema = z.uuid();
@@ -31,11 +31,24 @@ export const ingredientSchema = z.object({
 
 export const servingsSchema = z.number().int().min(1).max(100);
 
+/** docs/framing.md → "Recipe steps" (check 11). Every field is required; null means "not set". */
+export const stepSchema = z
+  .object({
+    text: z.string().trim().min(1).max(2000),
+    heat: z.enum(HEATS).nullable(),
+    ovenTempC: z.number().int().min(50).max(300).nullable(),
+    minutes: z.number().int().min(0).max(600).nullable(),
+  })
+  .refine((s) => s.heat === null || s.ovenTempC === null, {
+    message: "A step can't have both stovetop heat and an oven temperature",
+    path: ["ovenTempC"],
+  });
+
 export const recipeSchema = z.object({
   title: z.string().trim().min(1).max(200),
   servings: servingsSchema,
   ingredients: z.array(ingredientSchema).min(1).max(100),
-  steps: z.array(z.string().trim().min(1).max(2000)).max(100),
+  steps: z.array(stepSchema).min(1).max(100),
 });
 
 export const cookSchema = z.union([
