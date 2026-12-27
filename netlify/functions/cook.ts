@@ -7,9 +7,12 @@ import { cookSchema } from "../../server/schemas";
 
 export const config: Config = { path: "/api/cook" };
 
+/** Raised by the cook_recipe database function when any item was removed or changed meanwhile. */
+const PANTRY_CHANGED = "PC409";
+
 /** Marks a recipe as cooked: logs it and subtracts its ingredients from the pantry (check 6). */
 export default handle(async (req: Request) => {
-  const { user, db } = await requireUser(req);
+  const { db } = await requireUser(req);
   if (req.method !== "POST") return methodNotAllowed();
   const input = cookSchema.parse(await readJson(req));
 
@@ -35,31 +38,24 @@ export default handle(async (req: Request) => {
     cooked.ingredients,
   );
 
-  // Not one database transaction: each item is updated on its own. Row-level security
-  // still limits every update to this user's own rows.
-  const updated: ReturnType<typeof toPantryItem>[] = [];
-  for (const u of result.updates) {
-    const { data, error } = await db
-      .from("pantry_items")
-      .update({ quantity: u.quantity })
-      .eq("id", u.id)
-      .select()
-      .single<PantryRow>();
-    if (error) throw error;
-    updated.push(toPantryItem(data));
-  }
-
-  const { data: log, error: logError } = await db
-    .from("cooking_log")
-    .insert({
-      user_id: user.id,
-      recipe_title: cooked.title,
-      servings: cooked.servings,
-      ingredients: cooked.ingredients,
+  // All-or-nothing (docs/framing.md): the new amounts were worked out above in plain code; the
+  // database function writes them and the log entry in one transaction. `expected` is each item's
+  // amount as read, so a change made meanwhile (another tab) makes the whole cook fail cleanly.
+  const read = new Map((pantry as PantryRow[]).map((p) => [p.id, p]));
+  const { data: log, error: cookError } = await db
+    .rpc("cook_recipe", {
+      p_updates: result.updates.map((u) => ({ id: u.id, quantity: u.quantity, expected: Number(read.get(u.id)!.quantity) })),
+      p_recipe_title: cooked.title,
+      p_servings: cooked.servings,
+      p_ingredients: cooked.ingredients,
     })
-    .select()
     .single<LogRow>();
-  if (logError) throw logError;
+  if (cookError?.code === PANTRY_CHANGED) {
+    throw new HttpError(409, "Your pantry changed while cooking. Nothing was saved; please try again.");
+  }
+  if (cookError) throw cookError;
+
+  const updated = result.updates.map((u) => toPantryItem({ ...read.get(u.id)!, quantity: u.quantity }));
 
   return json(201, { logEntry: toLogEntry(log), updatedItems: updated, skipped: result.skipped });
 });

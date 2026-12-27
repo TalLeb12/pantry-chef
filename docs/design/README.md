@@ -41,7 +41,7 @@ Every Turn 2 screen has the same header ("Pantry Chef" on the left, username on 
 - **Purpose:** show one recipe, scale it, and mark it cooked or save it.
 - **Shows:**
   - a back arrow and "Recipe"
-  - the title, with "25 min · oven-safe pan · uses only your pantry" under it (see the open question below about "oven-safe pan")
+  - the title, with "25 min · uses only your pantry" under it
   - a **Servings** stepper (− 2 +)
   - **Ingredients:** name, amount needed (in the recipe's unit), and on the right what the pantry has ("have 12"); the basics are on one line marked "basics"
   - **Steps**, numbered, with step chips (below)
@@ -52,7 +52,6 @@ Every Turn 2 screen has the same header ("Pantry Chef" on the left, username on 
   - `minutes` → time chip, e.g. **10 min** (and **0 min** for 0)
   
   A step never shows both a heat chip and an oven chip; the rules forbid both. Colours are in the style guide. The "25 min" under the title is the sum of all step minutes (missing counts as 0), and isn't shown if no step has minutes.
-- **Open question:** the subtitle's "oven-safe pan" has no field in the recipe contract. Until it's decided (for example: shown when a recipe has both stovetop heat and an oven step), it isn't built.
 - **Checks:**
   - **5:** the stepper multiplies every amount by new servings ÷ old
   - **6:** "I cooked this" subtracts and never goes below 0

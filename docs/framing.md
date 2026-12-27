@@ -38,12 +38,12 @@ A web app built around a personal pantry. Users sign in and keep track of what t
 
 1. Any API request without sign-in returns 401.
 2. User A cannot read or change user B's pantry, recipes or log.
-3. Every recipe suggested from the pantry uses only pantry items plus a fixed list of basics (salt, oil, water).
+3. Every recipe suggested from the pantry uses only pantry items plus a fixed list of basics (salt, oil, water). A suggested recipe that uses any other item is dropped and never shown; if no recipe is left, the reply counts as malformed (check 9). (Extended 2026-12-27.)
 4. The shopping list contains only what's missing, with units converted (recipe needs 500 g, pantry has 200 g, list shows 300 g).
 5. Scaling a recipe from 2 to 6 servings multiplies every quantity by 3.
 6. Marking a recipe as cooked subtracts the used quantities from the pantry and never goes below zero.
 7. The total price range equals the sum of the item ranges.
-8. Every price range is in ₪, has min > 0 and min ≤ max, and is shown to the user labeled as an estimate.
+8. Every price range is in ₪, has min > 0 and min ≤ max, and is shown to the user labeled as an estimate. The price agent returns exactly one range per requested item, matched by name, with none missing and no extras; otherwise the reply counts as malformed (check 9). (Extended 2026-12-27.)
 9. A malformed LLM response is retried once, then shown as a clear error, and nothing is saved.
 10. Every LLM call is logged with model, tokens and cost.
 11. Every step's heat, oven temperature and minutes follow the rules in "Recipe steps"; a model reply that breaks them counts as malformed (check 9); scaling leaves them unchanged. (Added 2026-12-27.)
@@ -134,3 +134,22 @@ Examples:
 - Invalid: `heat: "hot"`; `ovenTempC` of 49, 301 or 180.5; `minutes` of -1, 601 or 2.5; a step with `heat: "high"` and `ovenTempC: 200`.
 - Total time: steps with 5, 10 and `null` minutes → 15 minutes. Steps that all have `null` minutes → no total.
 - Scaling a recipe from 2 to 6 servings multiplies every amount by 3 and leaves every step's `text`, `heat`, `ovenTempC` and `minutes` exactly as they were.
+
+## Agent replies (revision 2026-12-27)
+
+Two rules for checking the model agents' replies, accepted by the user from the Turn 2 design (`docs/design/README.md`, "JSON contracts"). Checks 3 and 8 now include them. Tests and code come when the agents are built.
+
+- **Recipe agent, suggestions from the pantry (check 3):** our code checks every ingredient of every suggested recipe against the pantry plus the basics, with the same name rules as the pantry (case, spaces and plurals ignored). A recipe that uses any other item is dropped and never shown. The other recipes are still shown. If no recipe is left, the whole reply counts as malformed: retry once, then a clear error (check 9).
+  - Example: pantry = Egg, Tomato, Onion. The reply suggests "Shakshuka" (Eggs, Tomatoes, Oil, Salt) and "Pancakes" (Egg, Flour, Milk). Shakshuka is shown; Pancakes is dropped.
+  - Example: the reply suggests only "Pancakes". Nothing is left, so the reply is malformed.
+- **Price agent (check 8):** the reply has exactly one price range per requested item, matched by name with the same name rules. A reply with a missing item, an extra item or the same item twice counts as malformed (check 9).
+  - Example: requested Lasagna sheet, Onion. A reply with only Onion is malformed. A reply with Lasagna sheet, Onion and Cheese is malformed. A reply with "lasagna sheets" and "Onions" matches.
+
+## Cooking is all-or-nothing (revision 2026-12-27)
+
+CLAUDE.md requires writes to several rows to happen together. Marking a recipe as cooked changes several pantry items and adds a log entry, so:
+
+- Subtracting the ingredients and writing the log entry happen in **one database transaction**: either all of it is saved, or none of it is.
+- If any pantry item can't be updated, **nothing changes**: every pantry item keeps its amount, no log entry is added, and the user sees "Your pantry changed while cooking. Nothing was saved; please try again." That covers an item that was removed, one whose amount changed after the pantry was read (for example, cooking in two tabs at once), and one that isn't the user's own.
+- What to subtract is still worked out in plain code (`applyCooking`, check 6). The database only writes the results.
+- Example: the pantry has Egg 5 pcs and Tomato 3 pcs. A cook should make them Egg 4 and Tomato 2, but Tomato changed in the meantime. Afterwards Egg is still 5, Tomato is unchanged, and the log has no entry for that cook.
