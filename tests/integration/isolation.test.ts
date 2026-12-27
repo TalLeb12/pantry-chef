@@ -31,7 +31,7 @@ describe.skipIf(!hasSupabase)("check 2: users only reach their own data", () => 
 
     const recipe = await call(recipes, "POST", "/api/recipes", {
       token: a.token,
-      body: { title: name, servings: 2, ingredients: [{ name, quantity: 1, unit: "pcs" }], steps: ["Test."] },
+      body: { title: name, servings: 2, ingredients: [{ name, quantity: 1, unit: "pcs" }], steps: [{ text: "Test.", heat: null, ovenTempC: null, minutes: null }] },
     });
     expect(recipe.status).toBe(201);
     aRecipeId = recipe.body.recipe.id;
