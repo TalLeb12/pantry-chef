@@ -4,9 +4,16 @@ Pantry-based recipe app with LLM recipe suggestions and estimated ingredient pri
 
 Live: https://pantry-chef-tal.netlify.app
 
-Users keep track of the food they have at home, and (from Turn 2) get recipes that use only those items, a shopping list of what's missing with an estimated ₪ price range, and a log of what they cooked. What the app must do, and the 11 checks that define "done", are in [docs/framing.md](docs/framing.md). The rules for working on the code are in [CLAUDE.md](CLAUDE.md).
+Users keep track of the food they have at home, and (from Turn 2) get recipes that use only those items, a shopping list of what's missing with an estimated ₪ price range, and a log of what they cooked. What the app must do, and the 12 checks that define "done", are in [docs/framing.md](docs/framing.md). The rules for working on the code are in [CLAUDE.md](CLAUDE.md).
 
 **Design:** [docs/design/README.md](docs/design/README.md) holds the Turn 2 user flows, screens, style guide and the JSON contracts between the model agents and our code. Read it before any UI work. [docs/design/turn1-as-built.md](docs/design/turn1-as-built.md) describes the Turn 1 screens as built.
+
+## For the reviewer
+
+- **Live app:** https://pantry-chef-tal.netlify.app
+- **Signing up needs email confirmation.** After signing up, open the link in the confirmation email before signing in. If it isn't in your inbox, check spam too.
+- **Demo account:** the course lecturer has received a demo account by email. No password is stored in this repository.
+- **Email check (check 12, by hand):** sign-up confirmation reached an address outside the Supabase team on 2026-12-29. Password reset is still to be tested.
 
 ## Stack
 
@@ -94,7 +101,7 @@ The site is on Netlify and **deploys automatically on every push to `main`**. Bu
 - Netlify → Project configuration → Environment variables must hold `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (secret, scope including Functions). Not the test-user values.
 - A changed variable only takes effect after a new deploy (push a commit, or Deploys → Trigger deploy).
 - Supabase's `site_url` and `additional_redirect_urls` in `supabase/config.jsonc` must include the live address, or confirm and reset-password emails link to the wrong place.
-- Supabase's built-in email service sends only a few emails per hour. For real users, set up your own SMTP provider in Supabase → Authentication → Emails.
+- Supabase's built-in email service sends only a few emails per hour. It reached an address outside the Supabase team in the 2026-12-29 check (check 12), so no custom SMTP is set up. If those emails stop arriving, set up your own SMTP provider in Supabase → Authentication → Emails.
 
 ## Project layout
 
