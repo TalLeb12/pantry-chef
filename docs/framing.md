@@ -47,6 +47,7 @@ A web app built around a personal pantry. Users sign in and keep track of what t
 9. A malformed LLM response is retried once, then shown as a clear error, and nothing is saved.
 10. Every LLM call is logged with model, tokens and cost.
 11. Every step's heat, oven temperature and minutes follow the rules in "Recipe steps"; a model reply that breaks them counts as malformed (check 9); scaling leaves them unchanged. (Added 2026-12-27.)
+12. Sign-up confirmation and password-reset emails reach an address outside the Supabase team. Checked by hand, not by an automated test (see "Email delivery"). (Added 2026-12-29.)
 
 ## Out of scope
 
@@ -153,3 +154,13 @@ CLAUDE.md requires writes to several rows to happen together. Marking a recipe a
 - If any pantry item can't be updated, **nothing changes**: every pantry item keeps its amount, no log entry is added, and the user sees "Your pantry changed while cooking. Nothing was saved; please try again." That covers an item that was removed, one whose amount changed after the pantry was read (for example, cooking in two tabs at once), and one that isn't the user's own.
 - What to subtract is still worked out in plain code (`applyCooking`, check 6). The database only writes the results.
 - Example: the pantry has Egg 5 pcs and Tomato 3 pcs. A cook should make them Egg 4 and Tomato 2, but Tomato changed in the meantime. Afterwards Egg is still 5, Tomato is unchanged, and the log has no entry for that cook.
+
+## Email delivery (revision 2026-12-29)
+
+Supabase's built-in email service is documented as sending only to members of the project's Supabase team. A reviewer, such as the course lecturer, isn't on the team, so check 12 confirms that the emails reach outside it.
+
+- **The check:** sign up with an address that isn't on the Supabase team, receive the confirmation email (look in spam too), confirm, and sign in. Then use "Forgot password?" with that address, receive the reset email, set a new password, and sign in with it.
+- **Checked by hand.** An automated test can't open a real inbox, so the result is recorded here and in the README.
+- **Result:**
+  - Sign-up confirmation **passed on 2026-12-29**, with an address outside the team: the email arrived, and sign-in worked after confirming. No custom email (SMTP) setup was needed.
+  - Password reset: **not tested yet**.
